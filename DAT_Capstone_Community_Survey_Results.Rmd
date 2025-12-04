@@ -1,0 +1,177 @@
+---
+title: "Lauren's DAT 490 Capstone R Notebook"
+output: html_notebook
+---
+
+This is an [R Markdown](http://rmarkdown.rstudio.com) Notebook. When you execute code within the notebook, the results appear beneath the code.
+
+```{r}
+
+# Load file
+df <- read.csv("Community_Survey_2014_20251123 (1).csv")
+
+```
+
+
+```{r}
+install.packages("randomForest")
+```
+
+```{r}
+library(randomForest)
+```
+
+
+```{r}
+# Binary categories
+df$violent_binary <- ifelse(df$Q5g.From.violent.crime <= 2, "Unsafe", "Safe")
+
+# Classification
+df$violent_binary <- factor(df$violent_binary)
+
+```
+
+```{r}
+library(randomForest)
+
+rf_violent <- randomForest(
+  violent_binary ~ Q4c.Graffiti + Q4e.Run.down.buildings.weed.lots + Q7k.Police.services + Q9a.Crime.prevention + Q2a.Sense.of.community + Q2b.Openness.acceptance.of.community,
+  data = df,
+  ntree = 500,
+  importance = TRUE,
+  na.action = na.omit
+)
+
+```
+
+
+```{r}
+# Importance
+importance(rf_violent)
+
+# Visual plot
+varImpPlot(rf_violent)
+
+```
+
+
+```{r}
+install.packages("rpart")
+install.packages("rpart.plot")
+
+library(rpart)
+library(rpart.plot)
+
+```
+
+
+```{r}
+
+df$violent_binary <- factor(ifelse(df$Q5g.From.violent.crime <= 2, "Unsafe", "Safe"))
+
+# Fit the tree
+tree_violent <- rpart(
+  violent_binary ~ Q4c.Graffiti + Q4e.Run.down.buildings.weed.lots + Q7k.Police.services + Q9a.Crime.prevention + Q2a.Sense.of.community + Q2b.Openness.acceptance.of.community,
+  data = df,
+  method = "class",
+  control = rpart.control(cp = 0.01)
+)
+
+```
+
+```{r}
+rpart.plot(tree_violent, type = 3, extra = 104, fallen.leaves = TRUE,
+           main = "Decision Tree: Violent Crime Risk")
+
+```
+
+```{r}
+df$drug_high <- ifelse(df$Q4b.Drugs >= 3, "HighRisk", "LowRisk")
+df$drug_high <- factor(df$drug_high)
+
+```
+
+
+```{r}
+library(rpart)
+library(rpart.plot)
+
+tree_drug <- rpart(
+  drug_high ~ Q4c.Graffiti + Q4e.Run.down.buildings.weed.lots + Q4h.Unsupervised.youth + Q7k.Police.services + Q9a.Crime.prevention + Q2a.Sense.of.community + Q4i.Homelessness + Q4m.Toxic.waste.other.environmental,
+  data = df,
+  method = "class",
+  control = rpart.control(cp = 0.01)
+)
+
+rpart.plot(tree_drug, type = 3, extra = 104, fallen.leaves = TRUE,
+main = "Decision Tree: Drug Crime Risk")
+```
+
+
+
+```{r}
+library(randomForest)
+
+rf_drug <- randomForest(
+  drug_high ~ Q4c.Graffiti + Q4e.Run.down.buildings.weed.lots + Q4h.Unsupervised.youth + Q7k.Police.services + Q9a.Crime.prevention + Q2a.Sense.of.community + Q4i.Homelessness + Q4m.Toxic.waste.other.environmental,
+  data = df,
+  ntree = 500,
+  importance = TRUE,
+  na.action = na.omit
+)
+
+varImpPlot(rf_drug)
+
+```
+
+
+```{r}
+df$property_binary <- factor(ifelse(df$Q5h.From.property.crime <= 2, "Unsafe", "Safe"))
+
+```
+
+```{r}
+library(randomForest)
+
+rf_property <- randomForest(
+  property_binary ~ Q4c.Graffiti + Q4e.Run.down.buildings.weed.lots + Q4j.Weeds +
+                    Q7i.Maintenance.of.infrastructure + Q7k.Police.services +
+                    Q9a.Crime.prevention + Q5b.In.your.neighborhood.after.dark +
+                    Q5f.In.Dallas..parks.after.dark,
+  data = df,
+  ntree = 500,
+  importance = TRUE,
+  na.action = na.omit
+)
+
+varImpPlot(rf_property)
+
+```
+
+```{r}
+# Create bins for Unsafe (1–2) and Safe (3–5)
+df$property_binary <- factor(ifelse(df$Q5h.From.property.crime <= 2, "Unsafe", "Safe"))
+
+```
+
+```{r}
+tree_property <- rpart(
+  property_binary ~ Q4c.Graffiti + Q4e.Run.down.buildings.weed.lots + Q4j.Weeds + Q7i.Maintenance.of.infrastructure + Q7k.Police.services + Q9a.Crime.prevention + Q5b.In.your.neighborhood.after.dark + Q5f.In.Dallas..parks.after.dark,
+  data = df,
+  method = "class",
+  control = rpart.control(cp = 0.01)
+)
+
+```
+
+```{r}
+rpart.plot(tree_property, type = 3, extra = 104, fallen.leaves = TRUE,
+           main = "Decision Tree: Property Crime Risk")
+
+```
+
+
+
+
+
+
